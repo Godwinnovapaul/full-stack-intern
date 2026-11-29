@@ -1,7 +1,24 @@
-import React from "react";
+import React, { useState } from "react";
 import ServiceCard from "../components/ServiceCard";
 import BookingsCounter from "../components/BookingsCounter";
 import VendorSearch from "../components/VendorSearch";
+
+function ErrorSimulator() {
+  const [hasError, setHasError] = useState(false);
+  if (hasError) {
+    throw new Error("Simulated Error: ErrorBoundary caught a test component failure successfully!");
+  }
+  return (
+    <div className="pt-2 flex justify-end">
+      <button
+        onClick={() => setHasError(true)}
+        className="text-[11px] text-slate-400 hover:text-rose-600 underline cursor-pointer"
+      >
+        Test Error Boundary
+      </button>
+    </div>
+  );
+}
 
 function DashBoard() {
   const vendorServices = [
@@ -49,6 +66,9 @@ function DashBoard() {
         <BookingsCounter />
         <VendorSearch />
       </div>
+
+      {/* Quick link to test Error Boundary */}
+      <ErrorSimulator />
     </div>
   );
 }

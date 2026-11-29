@@ -1,61 +1,149 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import axios from "axios";
 
-function Vendors() {
-  const vendors = [
-    { id: 1, name: "Royal Feast Caterers", category: "Catering", phone: "+91 98765 43210", status: "Available" },
-    { id: 2, name: "Aura Cinematic Studio", category: "Photography", phone: "+91 98765 43211", status: "Available" },
-    { id: 3, name: "Bloom & Blossom Decor", category: "Decoration", phone: "+91 98765 43212", status: "Booked" },
-    { id: 4, name: "SonicWave AV Solutions", category: "Sound & Lighting", phone: "+91 98765 43213", status: "Available" },
-    { id: 5, name: "Ocean Breeze Resort", category: "Venue", phone: "+91 98765 43214", status: "Available" },
-  ];
+const allowedDomains = "https://jsonplaceholder.typicode.com";
+
+const api = axios.create({
+  baseURL: allowedDomains,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+api.interceptors.request.use((config) => {
+  const url = new URL(config.url, config.baseURL);
+
+  if (url.origin !== allowedDomains) {
+    throw new Error("Request to unallowed domain");
+  }
+
+  return config;
+});
+
+export const Vendors = () => {
+  const [vendors, setVendors] = useState([]);
+  const [name, setname] = useState("");
+  const [email, setemail] = useState("");
+  const [id, setid] = useState("");
+
+  // Update vendor
+  const updatevendor = async (vendorId) => {
+    try {
+      const targetId = vendorId || id;
+      const response = await api.put(`/users/${targetId}`, {
+        id: targetId,
+        name: name,
+        email: email,
+      });
+
+      setVendors(
+        vendors.map((vendor) =>
+          vendor.id === Number(targetId) ? response.data : vendor
+        )
+      );
+    } catch (error) {
+      console.error("Error updating vendor:", error);
+    }
+  };
+
+  // Get vendors
+  const getvendors = async () => {
+    try {
+      const response = await api.get("/users");
+      setVendors(response.data);
+    } catch (error) {
+      console.error("Error fetching vendors:", error);
+    }
+  };
+
+  // Add vendor
+  const addvendor = async () => {
+    try {
+      const response = await api.post("/users", {
+        name: name,
+        email: email,
+      });
+
+      setVendors([...vendors, response.data]);
+
+      setid("");
+      setname("");
+      setemail("");
+    } catch (error) {
+      console.error("Error adding vendor:", error);
+    }
+  };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-800">Our Vendors</h1>
-        <Link
-          to="/booking"
-          className="bg-[#4d7c6f] hover:bg-[#3d655a] text-white text-xs font-medium px-3 py-2 rounded transition"
-        >
-          + Book a Vendor
-        </Link>
-      </div>
+    <div>
+      <p className="font-bold p-2">Vendors data</p>
 
-      <div className="bg-white rounded-md shadow-xs border border-slate-200 overflow-hidden">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
-            <tr>
-              <th className="p-3">Vendor Name</th>
-              <th className="p-3">Category</th>
-              <th className="p-3">Contact</th>
-              <th className="p-3">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {vendors.map((vendor) => (
-              <tr key={vendor.id} className="hover:bg-slate-50">
-                <td className="p-3 font-medium text-slate-900">{vendor.name}</td>
-                <td className="p-3 text-slate-600">{vendor.category}</td>
-                <td className="p-3 text-slate-600">{vendor.phone}</td>
-                <td className="p-3">
-                  <span
-                    className={`text-xs px-2 py-0.5 rounded font-medium ${
-                      vendor.status === "Available"
-                        ? "bg-[#edf5f2] text-[#2c5347]"
-                        : "bg-[#fcf3ec] text-[#8c522d]"
-                    }`}
-                  >
-                    {vendor.status}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <button className="font-bold p-2" onClick={getvendors}>
+        Get Vendors
+      </button>
+
+      <br />
+
+      <input
+        className="border p-2 m-2"
+        type="number"
+        placeholder="Enter vendor ID"
+        value={id}
+        onChange={(e) => setid(e.target.value)}
+      />
+
+      <input
+        className="border p-2 m-2"
+        type="text"
+        placeholder="Enter name"
+        value={name}
+        onChange={(e) => setname(e.target.value)}
+      />
+
+      <input
+        className="border p-2 m-2"
+        type="text"
+        placeholder="Enter service / email"
+        value={email}
+        onChange={(e) => setemail(e.target.value)}
+      />
+
+      <button className="font-bold p-2" onClick={addvendor}>
+        Add Vendor
+      </button>
+
+      <button className="font-bold p-2" onClick={() => updatevendor(id)}>
+        Update Vendor
+      </button>
+
+      <ul className="flex flex-col gap-4 p-5 bg-gray-100">
+        {vendors.map((vendor, index) => (
+          <li key={index}>
+            {vendor.id} - {vendor.name} - {vendor.email}
+            <br />
+            <button
+              className="font-bold p-2"
+              onClick={() => {
+                setname(vendor.name);
+                setemail(vendor.email);
+                setid(vendor.id);
+              }}
+            >
+              Edit
+            </button>
+            <button
+              className="font-bold p-4"
+              onClick={() => {
+                updatevendor(vendor.id);
+              }}
+            >
+              Update
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
-}
+};
 
 export default Vendors;
