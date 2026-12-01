@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 
-const allowedDomains = "https://jsonplaceholder.typicode.com";
+const allowedDomains = "http://localhost:5000";
 
 const api = axios.create({
   baseURL: allowedDomains,
@@ -22,126 +22,219 @@ api.interceptors.request.use((config) => {
 
 export const Vendors = () => {
   const [vendors, setVendors] = useState([]);
-  const [name, setname] = useState("");
-  const [email, setemail] = useState("");
-  const [id, setid] = useState("");
+  const [editId, setEditId] = useState(null);
+  const [vendorName, setVendorName] = useState("");
+  const [email, setEmail] = useState("");
+  const [category, setCategory] = useState("");
+  const [phone, setPhone] = useState("");
+  const [location, setLocation] = useState("");
+  const [price, setPrice] = useState("");
 
-  // Update vendor
-  const updatevendor = async (vendorId) => {
+  // Get all vendors
+  const getVendors = async () => {
     try {
-      const targetId = vendorId || id;
-      const response = await api.put(`/users/${targetId}`, {
-        id: targetId,
-        name: name,
-        email: email,
-      });
-
-      setVendors(
-        vendors.map((vendor) =>
-          vendor.id === Number(targetId) ? response.data : vendor
-        )
-      );
-    } catch (error) {
-      console.error("Error updating vendor:", error);
-    }
-  };
-
-  // Get vendors
-  const getvendors = async () => {
-    try {
-      const response = await api.get("/users");
+      const response = await api.get("/api/vendors");
       setVendors(response.data);
     } catch (error) {
       console.error("Error fetching vendors:", error);
     }
   };
 
-  // Add vendor
-  const addvendor = async () => {
+  useEffect(() => {
+    getVendors();
+  }, []);
+
+  // Add or Update vendor
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     try {
-      const response = await api.post("/users", {
-        name: name,
-        email: email,
-      });
+      if (editId) {
+        const response = await api.put(`/api/vendors/${editId}`, {
+          vendorName,
+          email,
+          category,
+          phone,
+          location,
+          price: Number(price),
+        });
 
-      setVendors([...vendors, response.data]);
+        setVendors(
+          vendors.map((vendor) =>
+            vendor._id === editId ? response.data.vendor : vendor
+          )
+        );
+        setEditId(null);
+      } else {
+        const response = await api.post("/api/vendors/add", {
+          vendorName,
+          email,
+          category,
+          phone,
+          location,
+          price: Number(price),
+        });
 
-      setid("");
-      setname("");
-      setemail("");
+        setVendors([...vendors, response.data.vendor]);
+      }
+
+      setVendorName("");
+      setEmail("");
+      setCategory("");
+      setPhone("");
+      setLocation("");
+      setPrice("");
     } catch (error) {
-      console.error("Error adding vendor:", error);
+      console.error("Error saving vendor:", error);
+    }
+  };
+
+  // Delete vendor
+  const deleteVendor = async (vendorId) => {
+    try {
+      await api.delete(`/api/vendors/${vendorId}`);
+      setVendors(vendors.filter((vendor) => vendor._id !== vendorId));
+    } catch (error) {
+      console.error("Error deleting vendor:", error);
     }
   };
 
   return (
-    <div>
-      <p className="font-bold p-2">Vendors data</p>
+    <div className="p-2 text-sm text-black">
+      <h1 className="text-base font-medium mb-1">Event Vendor Booking System</h1>
+      <h2 className="text-sm font-medium mb-2">
+        {editId ? "Update Vendor" : "Add Vendor"}
+      </h2>
 
-      <button className="font-bold p-2" onClick={getvendors}>
-        Get Vendors
-      </button>
+      <form onSubmit={handleSubmit} className="flex flex-col items-start gap-1.5 mb-4">
+        <input
+          type="text"
+          placeholder="Enter Vendor Name"
+          value={vendorName}
+          onChange={(e) => setVendorName(e.target.value)}
+          className="outline-none py-1 text-gray-700 placeholder-gray-500"
+          required
+        />
+        <input
+          type="email"
+          placeholder="Enter Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="outline-none py-1 text-gray-700 placeholder-gray-500"
+          required
+        />
+        <input
+          type="text"
+          placeholder="Enter Category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          className="outline-none py-1 text-gray-700 placeholder-gray-500"
+          required
+        />
+        <input
+          type="text"
+          placeholder="Enter Phone"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          className="outline-none py-1 text-gray-700 placeholder-gray-500"
+          required
+        />
+        <input
+          type="text"
+          placeholder="Enter Location"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          className="outline-none py-1 text-gray-700 placeholder-gray-500"
+          required
+        />
+        <input
+          type="number"
+          placeholder="Enter Price"
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          className="outline-none py-1 text-gray-700 placeholder-gray-500"
+          required
+        />
 
-      <br />
-
-      <input
-        className="border p-2 m-2"
-        type="number"
-        placeholder="Enter vendor ID"
-        value={id}
-        onChange={(e) => setid(e.target.value)}
-      />
-
-      <input
-        className="border p-2 m-2"
-        type="text"
-        placeholder="Enter name"
-        value={name}
-        onChange={(e) => setname(e.target.value)}
-      />
-
-      <input
-        className="border p-2 m-2"
-        type="text"
-        placeholder="Enter service / email"
-        value={email}
-        onChange={(e) => setemail(e.target.value)}
-      />
-
-      <button className="font-bold p-2" onClick={addvendor}>
-        Add Vendor
-      </button>
-
-      <button className="font-bold p-2" onClick={() => updatevendor(id)}>
-        Update Vendor
-      </button>
-
-      <ul className="flex flex-col gap-4 p-5 bg-gray-100">
-        {vendors.map((vendor, index) => (
-          <li key={index}>
-            {vendor.id} - {vendor.name} - {vendor.email}
-            <br />
+        <div className="flex gap-2 mt-1">
+          <button
+            type="submit"
+            className="bg-black text-white px-4 py-1.5 rounded-lg text-sm font-medium cursor-pointer"
+          >
+            {editId ? "Update Vendor" : "Add Vendor"}
+          </button>
+          {editId && (
             <button
-              className="font-bold p-2"
+              type="button"
               onClick={() => {
-                setname(vendor.name);
-                setemail(vendor.email);
-                setid(vendor.id);
+                setEditId(null);
+                setVendorName("");
+                setEmail("");
+                setCategory("");
+                setPhone("");
+                setLocation("");
+                setPrice("");
               }}
+              className="bg-gray-200 text-black px-4 py-1.5 rounded-lg text-sm font-medium cursor-pointer"
             >
-              Edit
+              Cancel
             </button>
-            <button
-              className="font-bold p-4"
-              onClick={() => {
-                updatevendor(vendor.id);
-              }}
-            >
-              Update
-            </button>
-          </li>
-        ))}
-      </ul>
+          )}
+        </div>
+      </form>
+
+      <hr className="border-gray-200 mb-3" />
+
+      <h2 className="text-sm font-medium mb-2">Vendor List</h2>
+
+      <div className="overflow-x-auto">
+        <table className="text-left border-collapse">
+          <thead>
+            <tr>
+              <th className="py-2 pr-8 font-bold">Vendor Name</th>
+              <th className="py-2 pr-8 font-bold">Email</th>
+              <th className="py-2 pr-8 font-bold">Category</th>
+              <th className="py-2 pr-8 font-bold">Phone</th>
+              <th className="py-2 pr-8 font-bold">Location</th>
+              <th className="py-2 pr-8 font-bold">Price</th>
+              <th className="py-2 font-bold">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {vendors.map((vendor) => (
+              <tr key={vendor._id}>
+                <td className="py-2.5 pr-8">{vendor.vendorName}</td>
+                <td className="py-2.5 pr-8">{vendor.email}</td>
+                <td className="py-2.5 pr-8">{vendor.category}</td>
+                <td className="py-2.5 pr-8">{vendor.phone}</td>
+                <td className="py-2.5 pr-8">{vendor.location}</td>
+                <td className="py-2.5 pr-8">₹{vendor.price}</td>
+                <td className="py-2.5 flex gap-2">
+                  <button
+                    onClick={() => {
+                      setEditId(vendor._id);
+                      setVendorName(vendor.vendorName);
+                      setEmail(vendor.email);
+                      setCategory(vendor.category);
+                      setPhone(vendor.phone);
+                      setLocation(vendor.location);
+                      setPrice(vendor.price);
+                    }}
+                    className="bg-black text-white px-3 py-1 rounded-lg text-xs font-medium cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => deleteVendor(vendor._id)}
+                    className="bg-black text-white px-3 py-1 rounded-lg text-xs font-medium cursor-pointer"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };

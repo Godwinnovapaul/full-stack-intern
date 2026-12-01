@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
 import ErrorBoundary from "./components/ErrorBoundary";
+
 import DashBoard from "./pages/DashBoard";
 import Vendors from "./pages/Vendors";
 import About from "./pages/About";
@@ -19,7 +21,7 @@ function App() {
         {/* Navbar */}
         <Navbar onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
 
-        {/* Main Layout: Sidebar + Routes */}
+        {/* Main Layout */}
         <div className="flex flex-1">
           <Sidebar
             isOpen={isSidebarOpen}
@@ -29,11 +31,17 @@ function App() {
           <main className="flex-1 p-6 overflow-auto">
             <Routes>
               <Route path="/" element={<DashBoard />} />
+
               <Route path="/dashboard" element={<DashBoard />} />
+
               <Route path="/vendors" element={<Vendors />} />
+
               <Route path="/about" element={<About />} />
+
               <Route path="/setting" element={<Setting />} />
+
               <Route path="/settings" element={<Setting />} />
+
               <Route
                 path="/login"
                 element={
@@ -42,6 +50,7 @@ function App() {
                   </div>
                 }
               />
+
               <Route
                 path="/crash"
                 element={
@@ -50,6 +59,7 @@ function App() {
                   </ErrorBoundary>
                 }
               />
+
               <Route
                 path="/Crash"
                 element={

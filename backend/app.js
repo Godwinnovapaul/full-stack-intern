@@ -1,36 +1,36 @@
 import express from "express";
 import helmet from "helmet";
+import cors from "cors";
 import ErrorHandler from "./middleware/errorHandler.js";
+
 import userRouter from "./route/userRouter.js";
 import taskRouter from "./route/taskRouter.js";
+import vendorRouter from "./route/vendorRouter.js";
 
 const app = express();
 
-// read json data from request body
+// Middleware
+app.use(cors());
 app.use(express.json());
-
-// add security headers
 app.use(helmet());
 
+// Vendor API
+app.use("/api/vendors", vendorRouter);
+
+// Home route
 app.get("/", (req, res) => {
-  res.json({ message: "Event Vendor Booking System Backend API" });
+  res.json({
+    message: "Event Vendor Booking System Backend API",
+  });
 });
 
-app.get("/api/user", (req, res) => {
-  res.json({ message: "User api routes" });
-});
-
-app.get("/api/task", (req, res) => {
-  res.json({ message: "Task api routes" });
-});
-
-app.get("/api/test", (req, res, next) => {
-  next(new Error("demo error"));
-});
-
+// User API
 app.use("/api/users", userRouter);
+
+// Task API
 app.use("/api/tasks", taskRouter);
 
+// Error handling
 app.use(ErrorHandler);
 
 export default app;
