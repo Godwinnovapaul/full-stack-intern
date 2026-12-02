@@ -1,4 +1,32 @@
 import Vendor from "../model/Vendor.js";
+import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
+
+export const uploadVendorAttachment = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
+
+    const result = await uploadToCloudinary(req.file.buffer);
+    const vendor = await Vendor.create({
+      vendorName: req.body.vendorName || req.file.originalname,
+      email: req.body.email || "attachment@vendor.com",
+      category: req.body.category || "Attachment",
+      phone: req.body.phone || "9876543210",
+      location: req.body.location || "Chennai",
+      price: req.body.price ? Number(req.body.price) : 0,
+      attachmentUrl: result.secure_url,
+    });
+
+    res.status(201).json({
+      message: "Image uploaded to Cloudinary and saved to MongoDB!",
+      url: result.secure_url,
+      vendor,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
 // 1. Add a new vendor
 export const addVendor = async (req, res) => {

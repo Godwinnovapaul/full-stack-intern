@@ -30,6 +30,11 @@ const vendorSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
+
+  attachmentUrl: {
+    type: String,
+    default: "",
+  },
 });
 
 const Vendor = mongoose.model("Vendor", vendorSchema);
