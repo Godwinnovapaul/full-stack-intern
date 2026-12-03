@@ -25,6 +25,7 @@ export const Vendors = () => {
   const [editId, setEditId] = useState(null);
   const [vendorName, setVendorName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [category, setCategory] = useState("");
   const [phone, setPhone] = useState("");
   const [location, setLocation] = useState("");
@@ -68,6 +69,7 @@ export const Vendors = () => {
         const response = await api.post("/api/vendors/add", {
           vendorName,
           email,
+          password,
           category,
           phone,
           location,
@@ -79,6 +81,7 @@ export const Vendors = () => {
 
       setVendorName("");
       setEmail("");
+      setPassword("");
       setCategory("");
       setPhone("");
       setLocation("");
@@ -121,6 +124,13 @@ export const Vendors = () => {
           onChange={(e) => setEmail(e.target.value)}
           className="outline-none py-1 text-gray-700 placeholder-gray-500"
           required
+        />
+        <input
+          type="password"
+          placeholder="Enter Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="outline-none py-1 text-gray-700 placeholder-gray-500"
         />
         <input
           type="text"

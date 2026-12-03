@@ -11,6 +11,11 @@ const vendorSchema = new mongoose.Schema({
     required: true,
   },
 
+  password: {
+    type: String,
+    select: false,
+  },
+
   category: {
     type: String,
     required: true,

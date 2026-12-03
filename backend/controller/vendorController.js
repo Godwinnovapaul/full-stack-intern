@@ -1,4 +1,5 @@
 import Vendor from "../model/Vendor.js";
+import bcrypt from "bcryptjs";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 
 export const uploadVendorAttachment = async (req, res) => {
@@ -31,7 +32,11 @@ export const uploadVendorAttachment = async (req, res) => {
 // 1. Add a new vendor
 export const addVendor = async (req, res) => {
   try {
-    const vendor = await Vendor.create(req.body);
+    const vendorData = { ...req.body };
+    if (vendorData.password) {
+      vendorData.password = await bcrypt.hash(vendorData.password, 10);
+    }
+    const vendor = await Vendor.create(vendorData);
 
     res.status(201).json({
       message: "Vendor added successfully!",

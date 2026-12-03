@@ -1,0 +1,40 @@
+$kind: http-request
+name: http://localhost:5000/api/vendors/upload
+description: ""
+url: http://localhost:5000/api/vendors/upload
+method: POST
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src:
+        - postman-cloud:///1f1ee674-b93d-4de0-97eb-1f6765f7afd0
+      description: ""
+      disabled: false
+    - type: text
+      key: vendorName
+      value: Flower events
+      description: ""
+      disabled: false
+    - type: text
+      key: email
+      value: flowerevents@gmail.com
+      description: ""
+      disabled: false
+    - type: text
+      key: phone
+      value: "9524546430"
+      description: ""
+      disabled: false
+    - type: text
+      key: location
+      value: coimbatore
+      description: ""
+      disabled: false
+    - type: text
+      key: price
+      value: "35000"
+      description: ""
+      disabled: false
+order: 1000
