@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000/api/documents";
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/documents`;
 
 async function getError(response) {
   const data = await response.json().catch(() => null);
